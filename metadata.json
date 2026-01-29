@@ -1,0 +1,7 @@
+{
+  "name": "AIHealth",
+  "description": "An AI-powered nutrition assistant specializing in medical nutrition therapy for Taiwanese patients, featuring meal planning and food recognition.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
