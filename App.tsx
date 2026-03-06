@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ProfileForm } from './components/ProfileForm';
 import { MealPlanner } from './components/MealPlanner';
 import { FoodScanner } from './components/FoodScanner';
+import { CoverPage } from './components/CoverPage';
 import { UserProfile, Gender, ActivityLevel, HealthCondition, Goal } from './types';
 import { UtensilsCrossed, ScanLine, ChefHat } from 'lucide-react';
 
@@ -17,7 +18,12 @@ const App: React.FC = () => {
   });
 
   const [hasProfile, setHasProfile] = useState(false);
+  const [showCover, setShowCover] = useState(true);
   const [activeTab, setActiveTab] = useState<'planner' | 'scanner'>('planner');
+
+  if (showCover) {
+    return <CoverPage onStart={() => setShowCover(false)} />;
+  }
 
   if (!hasProfile) {
     return (
