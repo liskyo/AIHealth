@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ProfileForm } from './components/ProfileForm';
 import { MealPlanner } from './components/MealPlanner';
 import { FoodScanner } from './components/FoodScanner';
 import { CoverPage } from './components/CoverPage';
 import { UserProfile, Gender, ActivityLevel, HealthCondition, Goal } from './types';
-import { UtensilsCrossed, ScanLine, ChefHat } from 'lucide-react';
+import { UtensilsCrossed, ScanLine, ChefHat, KeyRound } from 'lucide-react';
 
 const App: React.FC = () => {
+  const [hasApiKey, setHasApiKey] = useState<boolean | null>(null);
   const [profile, setProfile] = useState<UserProfile>({
     height: 170,
     weight: 70,
@@ -20,6 +21,59 @@ const App: React.FC = () => {
   const [hasProfile, setHasProfile] = useState(false);
   const [showCover, setShowCover] = useState(true);
   const [activeTab, setActiveTab] = useState<'planner' | 'scanner'>('planner');
+
+  useEffect(() => {
+    const checkApiKey = async () => {
+      if (window.aistudio?.hasSelectedApiKey) {
+        try {
+          const hasKey = await window.aistudio.hasSelectedApiKey();
+          setHasApiKey(hasKey);
+        } catch (e) {
+          setHasApiKey(false);
+        }
+      } else {
+        // If not in AI Studio environment, assume true or handle differently
+        setHasApiKey(true);
+      }
+    };
+    checkApiKey();
+  }, []);
+
+  const handleSelectKey = async () => {
+    if (window.aistudio?.openSelectKey) {
+      try {
+        await window.aistudio.openSelectKey();
+        setHasApiKey(true); // Assume success to mitigate race condition
+      } catch (e) {
+        console.error("Failed to open key selection:", e);
+      }
+    }
+  };
+
+  if (hasApiKey === false) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center border border-gray-100">
+          <div className="w-16 h-16 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <KeyRound size={32} />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">需要設定 API Key</h2>
+          <p className="text-gray-600 mb-8 leading-relaxed">
+            為了提供您最高品質的 AI 營養分析與餐盤辨識，本應用程式使用進階的 Gemini 3.1 Pro 模型。請設定您的 API Key 以繼續使用。
+          </p>
+          <button
+            onClick={handleSelectKey}
+            className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-sm"
+          >
+            設定 API Key
+          </button>
+          <p className="mt-4 text-xs text-gray-400">
+            您的金鑰僅會儲存於您的瀏覽器中，不會傳送至我們的伺服器。
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (showCover) {
     return <CoverPage onStart={() => setShowCover(false)} />;

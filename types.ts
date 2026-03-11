@@ -1,3 +1,12 @@
+declare global {
+  interface Window {
+    aistudio?: {
+      hasSelectedApiKey: () => Promise<boolean>;
+      openSelectKey: () => Promise<void>;
+    };
+  }
+}
+
 export enum HealthCondition {
   General_Fitness = "General_Fitness",
   Diabetes = "Diabetes",
